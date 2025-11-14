@@ -1,0 +1,31 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\User;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\View\View;
+use Illuminate\Http\RedirectResponse;
+
+class RegisterController extends Controller
+{
+    public function register():View{
+
+        return view('auth.register');
+    }
+
+    public function store(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+           'name' => 'required|string|max:100',
+           'email' => 'required|string|email|max:100|unique:users',
+           'password' => 'required|string|min:8|confirmed',
+        ]);
+
+        $validated['password'] = Hash::make($validated['password']);
+        $user = User::create($validated);
+
+        return redirect()->route('login')->with('success', 'You are registered and logged in!');
+    }
+}
